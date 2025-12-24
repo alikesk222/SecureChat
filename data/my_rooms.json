@@ -1,0 +1,22 @@
+[
+  {
+    "name": "xxxx",
+    "port": 8765,
+    "host": "127.0.0.1",
+    "members": 1,
+    "max_members": 50,
+    "is_encrypted": true,
+    "has_password": true,
+    "is_owner": true
+  },
+  {
+    "name": "den",
+    "port": 1111,
+    "host": "127.0.0.1",
+    "members": 1,
+    "max_members": 50,
+    "is_encrypted": true,
+    "has_password": true,
+    "is_owner": true
+  }
+]

@@ -1,0 +1,87 @@
+version: '3.8'
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SecureChat Docker Compose Configuration
+# ═══════════════════════════════════════════════════════════════════════════════
+
+services:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Chat Server
+  # ─────────────────────────────────────────────────────────────────────────────
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: securechat-server
+    restart: unless-stopped
+    ports:
+      - "${CHAT_PORT:-8765}:8765"
+    environment:
+      - CHAT_HOST=0.0.0.0
+      - CHAT_PORT=8765
+      - CHAT_TLS=${CHAT_TLS:-false}
+      - CHAT_DB=/app/data/chat.db
+      - ENCRYPTION_ENABLED=${ENCRYPTION_ENABLED:-true}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - DEBUG=${DEBUG:-false}
+    volumes:
+      - chat_data:/app/data
+      - chat_logs:/app/logs
+      - ./certs:/app/certs:ro
+    networks:
+      - securechat_network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(); s.settimeout(5); s.connect(('127.0.0.1', 8765)); s.close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Chat Server with TLS (optional)
+  # ─────────────────────────────────────────────────────────────────────────────
+  server-tls:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: securechat-server-tls
+    restart: unless-stopped
+    profiles:
+      - tls
+    ports:
+      - "${CHAT_TLS_PORT:-8766}:8765"
+    environment:
+      - CHAT_HOST=0.0.0.0
+      - CHAT_PORT=8765
+      - CHAT_TLS=true
+      - CHAT_TLS_CERT=/app/certs/server.crt
+      - CHAT_TLS_KEY=/app/certs/server.key
+      - CHAT_DB=/app/data/chat.db
+      - ENCRYPTION_ENABLED=true
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - chat_data_tls:/app/data
+      - chat_logs:/app/logs
+      - ./certs:/app/certs:ro
+    networks:
+      - securechat_network
+    depends_on:
+      - server
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Volumes
+# ═══════════════════════════════════════════════════════════════════════════════
+volumes:
+  chat_data:
+    driver: local
+  chat_data_tls:
+    driver: local
+  chat_logs:
+    driver: local
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Networks
+# ═══════════════════════════════════════════════════════════════════════════════
+networks:
+  securechat_network:
+    driver: bridge

@@ -1,0 +1,74 @@
+# Pre-commit hooks configuration
+# Kurulum: pip install pre-commit && pre-commit install
+
+repos:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # General hooks
+  # ─────────────────────────────────────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Python - Ruff (linter + formatter)
+  # ─────────────────────────────────────────────────────────────────────────────
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.3.0
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Python - Type checking
+  # ─────────────────────────────────────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.8.0
+    hooks:
+      - id: mypy
+        additional_dependencies:
+          - types-all
+        args: [--ignore-missing-imports]
+        exclude: ^tests/
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Security checks
+  # ─────────────────────────────────────────────────────────────────────────────
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.7
+    hooks:
+      - id: bandit
+        args: [-ll, -x, './tests,./.venv']
+        exclude: ^tests/
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Commit message
+  # ─────────────────────────────────────────────────────────────────────────────
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v3.14.1
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]
+
+# CI configuration
+ci:
+  autofix_commit_msg: |
+    [pre-commit.ci] auto fixes from pre-commit hooks
+  autofix_prs: true
+  autoupdate_branch: ''
+  autoupdate_commit_msg: '[pre-commit.ci] pre-commit autoupdate'
+  autoupdate_schedule: weekly
+  skip: [mypy]  # mypy can be slow in CI
+  submodules: false

@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureChat - Admin Panel</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Terminal Dark Theme */
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: #0d0d0d;
+            --bg-hover: #1a1a1a;
+            --bg-terminal: #000000;
+
+            /* Matrix Green Accent */
+            --accent-primary: #00ff41;
+            --accent-secondary: #00cc33;
+            --accent-glow: rgba(0, 255, 65, 0.3);
+            --accent-success: #00ff41;
+            --accent-warning: #ffb800;
+            --accent-danger: #ff3333;
+            --accent-info: #00ffff;
+            --accent-cyan: #00ffff;
+            --accent-purple: #b967ff;
+
+            /* Text Colors */
+            --text-primary: #00ff41;
+            --text-secondary: #00cc33;
+            --text-muted: #006622;
+            --text-white: #ffffff;
+            --text-gray: #888888;
+
+            /* Border */
+            --border-color: #00ff4130;
+            --border-glow: #00ff4150;
+
+            --shadow-lg: 0 0 30px rgba(0, 255, 65, 0.2);
+            --shadow-glow: 0 0 20px var(--accent-glow);
+        }
+
+        body {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 255, 65, 0.02) 2px,
+                    rgba(0, 255, 65, 0.02) 4px);
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Login Screen - Terminal Style */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(ellipse at center, rgba(0, 255, 65, 0.05) 0%, transparent 70%),
+                var(--bg-primary);
+        }
+
+        .login-box {
+            background: var(--bg-terminal);
+            border: 1px solid var(--accent-primary);
+            border-radius: 0;
+            padding: 40px;
+            width: 460px;
+            max-width: 95%;
+            box-shadow: var(--shadow-glow);
+            position: relative;
+        }
+
+        .login-box::before {
+            content: '[ ADMIN_TERMINAL v2.0 ]';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--bg-terminal);
+            padding: 0 10px;
+            color: var(--accent-primary);
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        .login-box h1 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: var(--accent-primary);
+            text-shadow: 0 0 10px var(--accent-glow);
+            letter-spacing: 3px;
+        }
+
+        .login-box p {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-group label::before {
+            content: '> ';
+            color: var(--accent-primary);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-terminal);
+            border: 1px solid var(--border-color);
+            border-radius: 0;
+            color: var(--accent-primary);
+            font-size: 13px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: 1px solid var(--accent-primary);
+            border-radius: 0;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: inherit;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: transparent;
+            color: var(--accent-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-terminal);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--accent-danger);
+            border-color: var(--accent-danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--accent-danger);
+            color: var(--bg-terminal);
+        }
+
+        .btn-success {
+            background: transparent;
+            color: var(--accent-success);
+            border-color: var(--accent-success);
+        }
+
+        .btn-success:hover {
+            background: var(--accent-success);
+            color: var(--bg-terminal);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-gray);
+            border-color: var(--text-gray);
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-gray);
+            color: var(--bg-terminal);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--accent-danger);
+            text-align: center;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        /* Main Dashboard */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        /* Header - Terminal Style */
+        .header {
+            background: var(--bg-terminal);
+            border-bottom: 1px solid var(--accent-primary);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px var(--accent-glow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-primary);
+            text-shadow: 0 0 10px var(--accent-glow);
+            letter-spacing: 2px;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: transparent;
+            border: 1px solid var(--accent-success);
+            border-radius: 0;
+            font-size: 11px;
+            color: var(--accent-success);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-success);
+            box-shadow: 0 0 6px var(--accent-success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-hover);
+            border: none;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 18px;
+        }
+
+        .btn-icon:hover {
+            background: var(--accent-primary);
+            color: var(--bg-terminal);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Stats Grid - Terminal Style */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-terminal);
+            border: 1px solid var(--border-color);
+            border-radius: 0;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+        }
+
+        .stat-card.rooms::before {
+            background: var(--accent-primary);
+        }
+
+        .stat-card.members::before {
+            background: var(--accent-cyan);
+        }
+
+        .stat-card.threats::before {
+            background: var(--accent-danger);
+        }
+
+        .stat-card.migrations::before {
+            background: var(--accent-warning);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card.rooms .stat-icon {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .stat-card.members .stat-icon {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .stat-card.threats .stat-icon {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .stat-card.migrations .stat-icon {
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Security Breakdown */
+        .security-breakdown {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .security-bar {
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .security-bar.excellent {
+            background: #10b981;
+        }
+
+        .security-bar.strong {
+            background: #22c55e;
+        }
+
+        .security-bar.moderate {
+            background: #f59e0b;
+        }
+
+        .security-bar.weak {
+            background: #f97316;
+        }
+
+        .security-bar.critical {
+            background: #ef4444;
+        }
+
+        /* Sections - Terminal Style */
+        .section {
+            background: var(--bg-terminal);
+            border: 1px solid var(--border-color);
+            border-radius: 0;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--accent-primary);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent-primary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .section-title .icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            background: transparent !important;
+        }
+
+        /* Table - Terminal Style */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            color: var(--accent-primary);
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-excellent {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+        }
+
+        .badge-strong {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+
+        .badge-moderate {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .badge-weak {
+            background: rgba(249, 115, 22, 0.15);
+            color: #f97316;
+        }
+
+        .badge-critical {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100px;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Actions */
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn.migrate {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .action-btn.migrate:hover {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .action-btn.resolve {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+        }
+
+        .action-btn.resolve:hover {
+            background: #10b981;
+            color: white;
+        }
+
+        /* Threats Section */
+        .threat-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 4px solid;
+        }
+
+        .threat-card.critical {
+            border-color: #ef4444;
+        }
+
+        .threat-card.weak {
+            border-color: #f97316;
+        }
+
+        .threat-card.moderate {
+            border-color: #f59e0b;
+        }
+
+        .threat-info {
+            flex: 1;
+        }
+
+        .threat-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .threat-desc {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .threat-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        /* Migration Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            width: 480px;
+            max-width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-hover);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* Password Strength Indicator */
+        .password-strength {
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: var(--bg-secondary);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .strength-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .section {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        /* Refresh indicator */
+        .refresh-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .refresh-indicator.loading .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <h1>🛡️ Admin Panel</h1>
+            <p>SecureChat Yönetim Merkezi</p>
+
+            <div class="error-message" id="loginError"></div>
+
+            <div class="form-group">
+                <label>Sunucu Adresi</label>
+                <input type="text" id="serverAddress" value="ws://localhost:8766" placeholder="ws://localhost:8766">
+            </div>
+
+            <div class="form-group">
+                <label>Admin Şifresi</label>
+                <input type="password" id="adminPassword" placeholder="••••••••" autofocus>
+            </div>
+
+            <button class="btn btn-primary" onclick="login()">
+                <span>🔐</span> Giriş Yap
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">🛡️ SecureChat Admin</div>
+                <div class="header-status">
+                    <div class="status-dot"></div>
+                    <span id="connectionStatus">Bağlı</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="refresh-indicator" id="refreshIndicator">
+                    <span class="spinner">🔄</span>
+                    <span>Son güncelleme: <span id="lastUpdate">-</span></span>
+                </div>
+                <button class="btn-icon" onclick="refreshData()" title="Yenile">🔄</button>
+                <button class="btn-icon" onclick="logout()" title="Çıkış">🚪</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card rooms fade-in">
+                    <div class="stat-icon">🏠</div>
+                    <div class="stat-value" id="statRooms">0</div>
+                    <div class="stat-label">Aktif Oda</div>
+                </div>
+
+                <div class="stat-card members fade-in" style="animation-delay: 0.1s">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="statMembers">0</div>
+                    <div class="stat-label">Toplam Üye</div>
+                </div>
+
+                <div class="stat-card threats fade-in" style="animation-delay: 0.2s">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-value" id="statThreats">0</div>
+                    <div class="stat-label">Aktif Tehdit</div>
+                </div>
+
+                <div class="stat-card migrations fade-in" style="animation-delay: 0.3s">
+                    <div class="stat-icon">🔄</div>
+                    <div class="stat-value" id="statMigrations">0</div>
+                    <div class="stat-label">Bekleyen Göç</div>
+                </div>
+            </div>
+
+            <!-- Security Overview -->
+            <div class="section fade-in" style="animation-delay: 0.4s">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="icon" style="background: rgba(99, 102, 241, 0.2);">🔒</span>
+                        Güvenlik Özeti
+                    </h2>
+                </div>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr);">
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: 700; color: #10b981;" id="secExcellent">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Mükemmel</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: 700; color: #22c55e;" id="secStrong">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Güçlü</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: 700; color: #f59e0b;" id="secModerate">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Orta</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: 700; color: #f97316;" id="secWeak">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Zayıf</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: 700; color: #ef4444;" id="secCritical">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Kritik</div>
+                    </div>
+                </div>
+
+                <div class="security-breakdown" id="securityBreakdown" style="margin-top: 24px; height: 8px;">
+                    <!-- Filled dynamically -->
+                </div>
+            </div>
+
+            <!-- Rooms Table -->
+            <div class="section fade-in" style="animation-delay: 0.5s">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="icon" style="background: rgba(59, 130, 246, 0.2);">🏠</span>
+                        Oda Yönetimi
+                    </h2>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Oda</th>
+                                <th>Sahip</th>
+                                <th>Port</th>
+                                <th>Üye</th>
+                                <th>Şifre Güvenliği</th>
+                                <th>Skor</th>
+                                <th>Tehditler</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roomsTableBody">
+                            <!-- Filled dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="roomsEmpty" style="display: none;">
+                    <div class="icon">🏠</div>
+                    <div>Henüz oda bulunmuyor</div>
+                </div>
+            </div>
+
+            <!-- Active Threats -->
+            <div class="section fade-in" style="animation-delay: 0.6s">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="icon" style="background: rgba(239, 68, 68, 0.2);">⚠️</span>
+                        Aktif Tehditler
+                    </h2>
+                </div>
+
+                <div id="threatsList">
+                    <!-- Filled dynamically -->
+                </div>
+
+                <div class="empty-state" id="threatsEmpty">
+                    <div class="icon">✅</div>
+                    <div>Aktif tehdit bulunmuyor</div>
+                </div>
+            </div>
+
+            <!-- Pending Migrations -->
+            <div class="section fade-in" style="animation-delay: 0.7s">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="icon" style="background: rgba(245, 158, 11, 0.2);">🔄</span>
+                        Bekleyen Port Göçleri
+                    </h2>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Oda</th>
+                                <th>Eski Port</th>
+                                <th>Yeni Port</th>
+                                <th>Sebep</th>
+                                <th>Başlangıç</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="migrationsTableBody">
+                            <!-- Filled dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="migrationsEmpty">
+                    <div class="icon">✅</div>
+                    <div>Bekleyen göç bulunmuyor</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Migration Modal -->
+    <div class="modal-overlay" id="migrationModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🔄 Port Göçü Başlat</h3>
+                <button class="modal-close" onclick="closeMigrationModal()">×</button>
+            </div>
+
+            <div class="form-group">
+                <label>Oda</label>
+                <input type="text" id="migrateRoomName" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Göç Sebebi</label>
+                <input type="text" id="migrateReason" placeholder="Güvenlik tehdidi tespit edildi">
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeMigrationModal()">İptal</button>
+                <button class="btn btn-primary" style="flex: 1;" onclick="startMigration()">Göçü Başlat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complete Migration Modal -->
+    <div class="modal-overlay" id="completeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">✅ Göçü Tamamla</h3>
+                <button class="modal-close" onclick="closeCompleteModal()">×</button>
+            </div>
+
+            <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                Yeni şifre belirleyerek göçü tamamlayın. Şifre en az 40 puan güvenlik skoru almalıdır.
+            </p>
+
+            <div class="form-group">
+                <label>Oda</label>
+                <input type="text" id="completeRoomName" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Yeni Şifre</label>
+                <input type="password" id="newPassword" placeholder="Güçlü bir şifre girin"
+                    oninput="checkPasswordStrength()">
+                <div class="password-strength">
+                    <div class="strength-bar">
+                        <div class="strength-fill" id="strengthFill"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText">Şifre girin</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-secondary" style="width: 100%;" onclick="generatePassword()">
+                    🎲 Güvenli Şifre Oluştur
+                </button>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeCompleteModal()">İptal</button>
+                <button class="btn btn-success" style="flex: 1;" onclick="completeMigration()" id="completeMigrationBtn"
+                    disabled>Tamamla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let adminSession = null;
+        let refreshInterval = null;
+        let currentPasswordScore = 0;
+
+        // Login
+        function login() {
+            const server = document.getElementById('serverAddress').value;
+            const password = document.getElementById('adminPassword').value;
+
+            if (!password) {
+                showLoginError('Şifre gerekli');
+                return;
+            }
+
+            try {
+                ws = new WebSocket(server);
+
+                ws.onopen = () => {
+                    // Admin login gönder
+                    ws.send(JSON.stringify({
+                        type: 'admin.login',
+                        password: password
+                    }));
+                };
+
+                ws.onmessage = (event) => {
+                    const msg = JSON.parse(event.data);
+                    handleMessage(msg);
+                };
+
+                ws.onclose = () => {
+                    document.getElementById('connectionStatus').textContent = 'Bağlantı kesildi';
+                    if (refreshInterval) clearInterval(refreshInterval);
+                };
+
+                ws.onerror = () => {
+                    showLoginError('Bağlantı hatası');
+                };
+
+            } catch (e) {
+                showLoginError('Geçersiz sunucu adresi');
+            }
+        }
+
+        function handleMessage(msg) {
+            switch (msg.type) {
+                case 'admin.ok':
+                    adminSession = msg.session_id;
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('dashboard').classList.add('active');
+                    refreshData();
+                    // Her 30 saniyede bir otomatik yenile
+                    refreshInterval = setInterval(refreshData, 30000);
+                    break;
+
+                case 'admin.error':
+                    showLoginError(msg.error || 'Giriş başarısız');
+                    break;
+
+                case 'admin.stats':
+                    updateStats(msg.stats);
+                    break;
+
+                case 'admin.rooms':
+                    updateRoomsTable(msg.rooms);
+                    break;
+
+                case 'admin.threats':
+                    updateThreats(msg.threats);
+                    break;
+
+                case 'admin.migrations':
+                    updateMigrations(msg.migrations);
+                    break;
+
+                case 'admin.migration_started':
+                    showNotification('✅ Göç başlatıldı: ' + msg.room);
+                    closeMigrationModal();
+                    refreshData();
+                    break;
+
+                case 'admin.migration_complete':
+                    showNotification('✅ Göç tamamlandı: ' + msg.room);
+                    closeCompleteModal();
+                    refreshData();
+                    break;
+
+                case 'admin.password_analysis':
+                    currentPasswordScore = msg.score;
+                    updatePasswordStrength(msg.score, msg.level, msg.suggestions);
+                    break;
+            }
+        }
+
+        function showLoginError(message) {
+            const el = document.getElementById('loginError');
+            el.textContent = message;
+            el.style.display = 'block';
+        }
+
+        function logout() {
+            if (ws) ws.close();
+            adminSession = null;
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('dashboard').classList.remove('active');
+            if (refreshInterval) clearInterval(refreshInterval);
+        }
+
+        function refreshData() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+            document.getElementById('refreshIndicator').classList.add('loading');
+
+            ws.send(JSON.stringify({ type: 'admin.get_stats', session: adminSession }));
+            ws.send(JSON.stringify({ type: 'admin.get_rooms', session: adminSession }));
+            ws.send(JSON.stringify({ type: 'admin.get_threats', session: adminSession }));
+            ws.send(JSON.stringify({ type: 'admin.get_migrations', session: adminSession }));
+
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+
+            setTimeout(() => {
+                document.getElementById('refreshIndicator').classList.remove('loading');
+            }, 500);
+        }
+
+        function updateStats(stats) {
+            document.getElementById('statRooms').textContent = stats.total_rooms || 0;
+            document.getElementById('statMembers').textContent = stats.total_members || 0;
+            document.getElementById('statThreats').textContent = stats.active_threats || 0;
+            document.getElementById('statMigrations').textContent = stats.pending_migrations || 0;
+
+            // Security breakdown
+            const breakdown = stats.security_breakdown || {};
+            document.getElementById('secExcellent').textContent = breakdown.excellent || 0;
+            document.getElementById('secStrong').textContent = breakdown.strong || 0;
+            document.getElementById('secModerate').textContent = breakdown.moderate || 0;
+            document.getElementById('secWeak').textContent = breakdown.weak || 0;
+            document.getElementById('secCritical').textContent = breakdown.critical || 0;
+
+            // Security bar
+            const total = stats.total_rooms || 1;
+            const container = document.getElementById('securityBreakdown');
+            container.innerHTML = `
+                <div class="security-bar excellent" style="flex: ${breakdown.excellent || 0};"></div>
+                <div class="security-bar strong" style="flex: ${breakdown.strong || 0};"></div>
+                <div class="security-bar moderate" style="flex: ${breakdown.moderate || 0};"></div>
+                <div class="security-bar weak" style="flex: ${breakdown.weak || 0};"></div>
+                <div class="security-bar critical" style="flex: ${breakdown.critical || 0};"></div>
+            `;
+        }
+
+        function updateRoomsTable(rooms) {
+            const tbody = document.getElementById('roomsTableBody');
+            const empty = document.getElementById('roomsEmpty');
+
+            if (!rooms || rooms.length === 0) {
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+
+            tbody.innerHTML = rooms.map(room => `
+                <tr>
+                    <td><strong>${room.room_name}</strong></td>
+                    <td>${room.owner || '-'}</td>
+                    <td><span class="badge badge-info">${room.port}</span></td>
+                    <td>${room.member_count}</td>
+                    <td><span class="badge badge-${room.password_strength}">${getStrengthLabel(room.password_strength)}</span></td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${room.password_score}%; background: ${getScoreColor(room.password_score)};"></div>
+                            </div>
+                            <span>${room.password_score}</span>
+                        </div>
+                    </td>
+                    <td>${room.threats_count > 0 ? `<span class="badge badge-critical">${room.threats_count}</span>` : '-'}</td>
+                    <td>${room.is_compromised ? '<span class="badge badge-critical">⚠️ Tehlikede</span>' : '<span class="badge badge-excellent">✅ Güvenli</span>'}</td>
+                    <td>
+                        <button class="action-btn migrate" onclick="openMigrationModal('${room.room_name}')">🔄 Taşı</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateThreats(threats) {
+            const container = document.getElementById('threatsList');
+            const empty = document.getElementById('threatsEmpty');
+
+            if (!threats || threats.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+
+            container.innerHTML = threats.map((threat, index) => `
+                <div class="threat-card ${threat.severity}">
+                    <div class="threat-info">
+                        <div class="threat-title">${getThreatTypeLabel(threat.type)} - ${threat.room_name}</div>
+                        <div class="threat-desc">${threat.description}</div>
+                        <div class="threat-meta">
+                            <span>📍 ${threat.source_ip || 'Bilinmiyor'}</span>
+                            <span>🕐 ${new Date(threat.timestamp).toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <button class="action-btn resolve" onclick="resolveThreat(${index})">✓ Çözümlendi</button>
+                </div>
+            `).join('');
+        }
+
+        function updateMigrations(migrations) {
+            const tbody = document.getElementById('migrationsTableBody');
+            const empty = document.getElementById('migrationsEmpty');
+
+            if (!migrations || migrations.length === 0) {
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+
+            tbody.innerHTML = migrations.map(m => `
+                <tr>
+                    <td><strong>${m.room_name}</strong></td>
+                    <td>${m.old_port}</td>
+                    <td><span class="badge badge-info">${m.new_port}</span></td>
+                    <td>${m.reason}</td>
+                    <td>${new Date(m.initiated_at).toLocaleString()}</td>
+                    <td>${m.new_password_set ? '<span class="badge badge-excellent">Tamamlandı</span>' : '<span class="badge badge-warning">Şifre Bekliyor</span>'}</td>
+                    <td>
+                        ${!m.new_password_set ? `<button class="action-btn resolve" onclick="openCompleteModal('${m.room_name}')">✅ Tamamla</button>` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStrengthLabel(strength) {
+            const labels = {
+                'excellent': '🛡️ Mükemmel',
+                'strong': '💪 Güçlü',
+                'moderate': '⚡ Orta',
+                'weak': '⚠️ Zayıf',
+                'critical': '🔴 Kritik'
+            };
+            return labels[strength] || strength;
+        }
+
+        function getScoreColor(score) {
+            if (score >= 80) return '#10b981';
+            if (score >= 60) return '#22c55e';
+            if (score >= 40) return '#f59e0b';
+            if (score >= 20) return '#f97316';
+            return '#ef4444';
+        }
+
+        function getThreatTypeLabel(type) {
+            const labels = {
+                'weak_password': '🔓 Zayıf Şifre',
+                'brute_force': '🔨 Brute Force',
+                'port_scan': '🔍 Port Tarama',
+                'flood_attack': '🌊 Flood Saldırısı',
+                'unauthorized_access': '🚫 Yetkisiz Erişim',
+                'suspicious_activity': '👀 Şüpheli Aktivite'
+            };
+            return labels[type] || type;
+        }
+
+        // Migration modals
+        function openMigrationModal(roomName) {
+            document.getElementById('migrateRoomName').value = roomName;
+            document.getElementById('migrateReason').value = 'Güvenlik tehdidi tespit edildi';
+            document.getElementById('migrationModal').classList.add('active');
+        }
+
+        function closeMigrationModal() {
+            document.getElementById('migrationModal').classList.remove('active');
+        }
+
+        function startMigration() {
+            const roomName = document.getElementById('migrateRoomName').value;
+            const reason = document.getElementById('migrateReason').value;
+
+            ws.send(JSON.stringify({
+                type: 'admin.start_migration',
+                session: adminSession,
+                room: roomName,
+                reason: reason
+            }));
+        }
+
+        function openCompleteModal(roomName) {
+            document.getElementById('completeRoomName').value = roomName;
+            document.getElementById('newPassword').value = '';
+            document.getElementById('strengthFill').style.width = '0%';
+            document.getElementById('strengthText').textContent = 'Şifre girin';
+            document.getElementById('completeMigrationBtn').disabled = true;
+            document.getElementById('completeModal').classList.add('active');
+        }
+
+        function closeCompleteModal() {
+            document.getElementById('completeModal').classList.remove('active');
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('newPassword').value;
+
+            if (!password) {
+                document.getElementById('strengthFill').style.width = '0%';
+                document.getElementById('strengthText').textContent = 'Şifre girin';
+                document.getElementById('completeMigrationBtn').disabled = true;
+                return;
+            }
+
+            // Send to server for analysis
+            ws.send(JSON.stringify({
+                type: 'admin.analyze_password',
+                session: adminSession,
+                password: password
+            }));
+        }
+
+        function updatePasswordStrength(score, level, suggestions) {
+            const fill = document.getElementById('strengthFill');
+            const text = document.getElementById('strengthText');
+            const btn = document.getElementById('completeMigrationBtn');
+
+            fill.style.width = score + '%';
+            fill.style.background = getScoreColor(score);
+
+            const labels = {
+                'excellent': 'Mükemmel güvenlik',
+                'strong': 'Güçlü güvenlik',
+                'moderate': 'Orta güvenlik',
+                'weak': 'Zayıf güvenlik',
+                'critical': 'Kritik - çok zayıf'
+            };
+
+            text.textContent = `${labels[level]} (${score}/100)` + (suggestions.length ? ` - ${suggestions[0]}` : '');
+            text.style.color = getScoreColor(score);
+
+            btn.disabled = score < 40;
+            currentPasswordScore = score;
+        }
+
+        function generatePassword() {
+            const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%^&*';
+            let password = '';
+            for (let i = 0; i < 16; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('newPassword').value = password;
+            checkPasswordStrength();
+        }
+
+        function completeMigration() {
+            if (currentPasswordScore < 40) {
+                alert('Şifre en az 40 puan güvenlik skoru almalıdır!');
+                return;
+            }
+
+            const roomName = document.getElementById('completeRoomName').value;
+            const password = document.getElementById('newPassword').value;
+
+            ws.send(JSON.stringify({
+                type: 'admin.complete_migration',
+                session: adminSession,
+                room: roomName,
+                password: password
+            }));
+        }
+
+        function resolveThreat(index) {
+            ws.send(JSON.stringify({
+                type: 'admin.resolve_threat',
+                session: adminSession,
+                index: index
+            }));
+            refreshData();
+        }
+
+        function showNotification(message) {
+            // Simple alert for now
+            console.log(message);
+        }
+
+        // Enter key for login
+        document.getElementById('adminPassword').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+
+</html>
